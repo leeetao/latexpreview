@@ -1,0 +1,28 @@
+% A second demo document, to show the multi-document sidebar. pdflatex-only.
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath, amssymb}
+
+\title{Math Demo}
+\author{latexpreview}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Maxwell's equations}
+\begin{align}
+  \nabla \cdot \mathbf{E} &= \frac{\rho}{\varepsilon_0}, &
+  \nabla \cdot \mathbf{B} &= 0, \\
+  \nabla \times \mathbf{E} &= -\frac{\partial \mathbf{B}}{\partial t}, &
+  \nabla \times \mathbf{B} &= \mu_0\mathbf{J} + \mu_0\varepsilon_0\frac{\partial \mathbf{E}}{\partial t}.
+\end{align}
+
+\section{A matrix and a limit}
+\[
+  A = \begin{pmatrix} a & b \\ c & d \end{pmatrix},
+  \qquad \lim_{x \to 0} \frac{\sin x}{x} = 1.
+\]
+
+This file exists only to demonstrate switching between documents in the sidebar.
+\end{document}

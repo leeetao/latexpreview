@@ -1,0 +1,37 @@
+% A plain pdflatex demo — builds with just texlive-latex-base, no extra fonts.
+% Copy this to start your own document, or delete it.
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{hyperref}
+
+\title{Welcome to latexpreview}
+\author{latexpreview}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{What this is}
+\textbf{latexpreview} is a local, browser-based preview for your LaTeX documents.
+Point it at a folder, and every standalone \texttt{.tex} (one containing
+\verb|\documentclass|) shows up in the left sidebar. Edit in your own editor,
+click \emph{Rebuild}, and the PDF refreshes --- no Overleaf, no account, offline.
+
+\section{Multiple documents}
+Drop more \texttt{.tex} files into your document folder (or pass several
+\texttt{-{}-docs} roots) and they all appear here. Deleting one moves it to the
+recycle bin, which auto-empties after a retention period.
+
+\section{A little math, to prove it compiles}
+\[
+  \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi},
+  \qquad \sum_{k=1}^{n} k = \frac{n(n+1)}{2}.
+\]
+
+\section{Next steps}
+Run \texttt{./start.sh -{}-docs <your-folder>} to preview your own files. See the
+\href{https://example.com}{README} for engines (pdflatex / xelatex / lualatex),
+the recycle bin, and how to forward the port from a remote dev container.
+
+\end{document}

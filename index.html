@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LaTeX Preview</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>📐</text></svg>">
+<style>
+  :root{
+    --bg:#0b0e14; --bg2:#0f131c; --surface:#161b26; --surface2:#1d2433;
+    --border:#283042; --border2:#3a455c; --text:#e6edf3; --muted:#8b97a8;
+    --accent:#5b8cff; --accent2:#7c5cff; --teal:#1f9d77; --teal2:#27b98c;
+    --ok:#3fb950; --err:#f0556b; --shadow:0 12px 40px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--text); height:100vh; overflow:hidden;
+    display:flex; flex-direction:column;
+    background:
+      radial-gradient(1200px 600px at 82% -12%, rgba(124,92,255,.12), transparent 60%),
+      radial-gradient(900px 520px at -12% 112%, rgba(91,140,255,.12), transparent 60%),
+      var(--bg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    flex:0 0 auto; display:flex; align-items:center; gap:16px; padding:13px 22px;
+    background:linear-gradient(180deg,rgba(29,36,51,.92),rgba(22,27,38,.86));
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--border);
+  }
+  .brand{display:flex; align-items:center; gap:14px; min-width:0}
+  .logo{
+    width:44px; height:44px; flex:0 0 auto; border-radius:12px; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); box-shadow:0 6px 18px rgba(91,140,255,.4);
+  }
+  .logo svg{width:23px; height:23px; color:#fff}
+  .titles{min-width:0}
+  .titles h1{margin:0; font-size:18px; font-weight:650; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .sub{margin-top:5px; display:flex; flex-wrap:wrap; gap:7px; align-items:center}
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted);
+    background:var(--surface); border:1px solid var(--border); padding:3px 10px; border-radius:999px; white-space:nowrap;
+  }
+  .chip svg{width:13px; height:13px; opacity:.75}
+  .chip b{color:var(--text); font-weight:600}
+  .spacer{flex:1 1 auto}
+  .actions{display:flex; gap:10px; flex:0 0 auto}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none;
+    font-size:13px; font-weight:550; color:var(--text); text-decoration:none;
+    background:var(--surface); border:1px solid var(--border); padding:9px 14px; border-radius:10px;
+    transition:transform .15s ease, background .15s ease, border-color .15s ease, filter .15s ease, opacity .15s ease;
+    font-family:inherit;
+  }
+  .btn svg{width:16px; height:16px}
+  .btn:hover{background:var(--surface2); border-color:var(--border2); transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent; color:#fff; box-shadow:0 5px 16px rgba(91,140,255,.32)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.act{background:linear-gradient(135deg,var(--teal),var(--teal2)); border-color:transparent; color:#fff; box-shadow:0 5px 16px rgba(31,157,119,.32)}
+  .btn.act:hover{filter:brightness(1.08)}
+  .btn.danger{background:linear-gradient(135deg,#e0455b,#f0556b); border-color:transparent; color:#fff}
+  .btn.danger:hover{filter:brightness(1.08)}
+  .btn.act.busy{cursor:progress; filter:none; opacity:.85}
+  .btn .bspin{display:none; width:15px; height:15px; border-radius:50%; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; animation:spin .8s linear infinite}
+  .btn.busy .bspin{display:inline-block}
+  .btn.busy .ic{display:none}
+  .btn[disabled]{cursor:not-allowed; opacity:.6}
+
+  .layout{flex:1 1 auto; display:flex; min-height:0}
+  .sidebar{flex:0 0 264px; display:flex; flex-direction:column; min-height:0; background:linear-gradient(180deg,rgba(22,27,38,.6),rgba(15,19,28,.6)); border-right:1px solid var(--border)}
+  .side-head{flex:0 0 auto; display:flex; align-items:center; gap:8px; padding:14px 16px 10px; font-size:12px; font-weight:650; letter-spacing:.6px; text-transform:uppercase; color:var(--muted)}
+  .badge{margin-left:auto; font-size:11px; font-weight:700; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:1px 9px; letter-spacing:0}
+  .doc-list{flex:1 1 auto; overflow:auto; padding:4px 10px 10px; display:flex; flex-direction:column; gap:6px}
+  .doc-item{display:flex; align-items:center; gap:11px; width:100%; text-align:left; cursor:pointer; background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:10px 12px; color:var(--text); font-family:inherit; transition:background .14s ease, border-color .14s ease, transform .14s ease}
+  .doc-item:hover{background:var(--surface2); border-color:var(--border2); transform:translateX(2px)}
+  .doc-item.active{border-color:var(--accent); background:linear-gradient(135deg,rgba(91,140,255,.16),rgba(124,92,255,.12)); box-shadow:inset 0 0 0 1px rgba(91,140,255,.35)}
+  .doc-dot{width:8px; height:8px; flex:0 0 auto; border-radius:50%; background:var(--teal2); box-shadow:0 0 0 3px rgba(39,185,140,.15)}
+  .doc-item.err .doc-dot{background:var(--err); box-shadow:0 0 0 3px rgba(240,85,107,.15)}
+  .doc-text{min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:2px}
+  .doc-name{font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .doc-sub{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .doc-item.err .doc-sub{color:var(--err)}
+  .doc-del,.doc-lock{flex:0 0 auto; display:grid; place-items:center; width:26px; height:26px; padding:0; border-radius:8px; border:1px solid transparent; background:transparent; color:var(--muted); font-family:inherit}
+  .doc-del svg,.doc-lock svg{width:15px; height:15px}
+  .doc-del{cursor:pointer; opacity:0; transition:opacity .14s ease, color .14s ease, background .14s ease}
+  .doc-item:hover .doc-del,.doc-item.active .doc-del{opacity:.75}
+  .doc-del:hover{opacity:1; color:#fff; background:rgba(240,85,107,.92)}
+  .doc-lock{cursor:default; opacity:.5}
+  .empty{color:var(--muted); font-size:12.5px; line-height:1.7; padding:14px 8px; text-align:center}
+  .side-foot{flex:0 0 auto; padding:10px 12px 14px; border-top:1px solid var(--border)}
+  .btn.full{width:100%; justify-content:center}
+  .side-foot .btn + .btn{margin-top:8px}
+  #open-trash{color:var(--muted)} #open-trash:hover{color:var(--text)}
+
+  main{flex:1 1 auto; position:relative; min-width:0}
+  .viewer{position:absolute; inset:16px; border-radius:14px; overflow:hidden; border:1px solid var(--border); background:#525659; box-shadow:var(--shadow)}
+  iframe{width:100%; height:100%; border:0; display:block; background:#525659}
+  .loader{position:absolute; inset:0; display:grid; place-items:center; gap:14px; align-content:center; background:var(--bg2); transition:opacity .45s ease; z-index:2}
+  .loader.hide{opacity:0; pointer-events:none}
+  .spin{width:40px; height:40px; border-radius:50%; border:3px solid var(--border); border-top-color:var(--accent); animation:spin 1s linear infinite}
+  .loader p{margin:0; color:var(--muted); font-size:13px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .placeholder{position:absolute; inset:0; display:none; place-items:center; align-content:center; gap:14px; background:var(--bg2); z-index:3; padding:24px; text-align:center}
+  .placeholder.show{display:grid}
+  .placeholder .pic{width:56px; height:56px; color:var(--err); opacity:.8}
+  .placeholder p{margin:0; color:var(--muted); font-size:13.5px; max-width:520px; line-height:1.7}
+  .placeholder .pbtns{display:flex; gap:10px; margin-top:4px}
+
+  .toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(28px); display:flex; align-items:center; gap:10px; max-width:80vw; background:var(--surface2); border:1px solid var(--border2); color:var(--text); padding:11px 16px; border-radius:12px; box-shadow:var(--shadow); font-size:13.5px; opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; z-index:30}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto}
+  .toast.ok{border-color:rgba(63,185,80,.55)} .toast.ok .dot{background:var(--ok)}
+  .toast.err{border-color:rgba(240,85,107,.6)} .toast.err .dot{background:var(--err)}
+  .toast .dot{width:9px; height:9px; border-radius:50%; flex:0 0 auto}
+  .toast .hint{color:var(--muted); font-size:12px}
+
+  .logwrap,.trashwrap{position:fixed; inset:0; background:rgba(3,6,12,.6); backdrop-filter:blur(3px); display:none; place-items:center; padding:24px}
+  .logwrap{z-index:40} .trashwrap{z-index:45}
+  .logwrap.show,.trashwrap.show{display:grid}
+  .logcard,.trashcard{width:min(900px,94vw); max-height:80vh; display:flex; flex-direction:column; background:var(--bg2); border:1px solid var(--border2); border-radius:14px; box-shadow:var(--shadow); overflow:hidden}
+  .trashcard{width:min(560px,94vw)}
+  .loghead,.thead{display:flex; align-items:center; gap:10px; padding:13px 16px; border-bottom:1px solid var(--border)}
+  .loghead .t,.thead .t{font-weight:650; font-size:14px} .loghead .t .x{color:var(--err)}
+  .thead .tsub{font-size:12px; color:var(--muted)}
+  .loghead .close,.thead .close{margin-left:auto; cursor:pointer; color:var(--muted); background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:5px 11px; font-size:13px; font-family:inherit}
+  .loghead .close:hover,.thead .close:hover{color:var(--text); border-color:var(--border2)}
+  .logcard pre{margin:0; padding:16px; overflow:auto; font-size:12.5px; line-height:1.5; color:#d6deea; font-family:"SF Mono",ui-monospace,Menlo,Consolas,"Liberation Mono",monospace; white-space:pre-wrap; word-break:break-word}
+
+  .tlist{overflow:auto; padding:10px 12px; display:flex; flex-direction:column; gap:8px}
+  .trash-item{display:flex; align-items:center; gap:11px; background:var(--surface); border:1px solid var(--border); border-radius:11px; padding:10px 12px}
+  .ti-text{min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:2px}
+  .ti-name{font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .ti-sub{font-size:11.5px; color:var(--muted)} .ti-sub.soon{color:var(--err)}
+  .ti-restore{flex:0 0 auto; padding:6px 12px; font-size:12.5px}
+  .ti-del{flex:0 0 auto; display:grid; place-items:center; width:30px; height:30px; padding:0; border-radius:8px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; font-family:inherit}
+  .ti-del svg{width:15px; height:15px}
+  .ti-del:hover{color:#fff; background:rgba(240,85,107,.92); border-color:transparent}
+
+  .confirmwrap{position:fixed; inset:0; background:rgba(3,6,12,.62); backdrop-filter:blur(3px); display:none; place-items:center; z-index:50; padding:24px}
+  .confirmwrap.show{display:grid}
+  .confirmcard{width:min(460px,92vw); background:var(--bg2); border:1px solid var(--border2); border-radius:14px; box-shadow:var(--shadow); overflow:hidden}
+  .confirmcard .ch{display:flex; align-items:center; gap:9px; padding:16px 18px 8px; font-size:15px; font-weight:650}
+  .confirmcard .ch svg{width:18px; height:18px; color:var(--err)}
+  .confirmcard .cb{padding:4px 18px 16px; font-size:13px; color:var(--muted); line-height:1.65; white-space:pre-line; word-break:break-word}
+  .confirmcard .cb b{color:var(--text)}
+  .confirmcard .cf{display:flex; justify-content:flex-end; gap:10px; padding:13px 16px; border-top:1px solid var(--border); background:var(--surface)}
+
+  @media (max-width:760px){
+    header{flex-wrap:wrap} .actions{order:3; width:100%}
+    .btn{flex:1 1 auto; justify-content:center} .btn .lbl{display:none} .btn.act .lbl{display:inline}
+    .layout{flex-direction:column}
+    .sidebar{flex:0 0 auto; width:100%; max-height:38vh; border-right:0; border-bottom:1px solid var(--border)}
+    .viewer{inset:10px}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo" title="LaTeX Preview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></svg>
+      </div>
+      <div class="titles">
+        <h1 id="doc-title">LaTeX Preview</h1>
+        <div class="sub">
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><b id="v-author">—</b></span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><b id="v-pages">—</b></span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg><b id="v-size">—</b></span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><b id="v-built">—</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="actions">
+      <button class="btn act" id="rebuild" title="Recompile the current document (save your .tex first)">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+        <span class="bspin"></span><span class="lbl" id="rebuild-lbl">Rebuild</span>
+      </button>
+      <a class="btn" id="a-newtab" href="#" target="_blank" rel="noopener" title="Open PDF in a new tab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        <span class="lbl">New tab</span>
+      </a>
+      <a class="btn" id="a-source" href="#" download title="Download the LaTeX source (.tex)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
+        <span class="lbl">Source</span>
+      </a>
+      <a class="btn primary" id="a-download" href="#" download title="Download PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        <span>Download</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-head"><span>Documents</span><span class="badge" id="doc-count">0</span></div>
+      <div class="doc-list" id="doc-list"></div>
+      <div class="side-foot">
+        <button class="btn full act" id="rebuild-all" title="Rescan the document roots and rebuild everything">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span class="bspin"></span><span>Rebuild all / Rescan</span>
+        </button>
+        <button class="btn full" id="open-trash" title="Recycle bin: deleted docs are kept here, then auto-removed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></svg>
+          <span id="trash-lbl">Recycle bin</span>
+        </button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="viewer">
+        <div class="loader" id="loader"><div class="spin"></div><p>Loading PDF…</p></div>
+        <div class="placeholder" id="placeholder">
+          <svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <p id="ph-msg">No documents yet.</p>
+          <div class="pbtns">
+            <button class="btn" id="ph-log">View log</button>
+            <button class="btn act" id="ph-rebuild"><span>Rebuild this doc</span></button>
+          </div>
+        </div>
+        <iframe id="pdf" title="PDF preview"></iframe>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"><span class="dot"></span><span id="toast-msg"></span><span class="hint" id="toast-hint"></span></div>
+
+  <div class="logwrap" id="logwrap">
+    <div class="logcard">
+      <div class="loghead"><span class="t"><span class="x">✗</span> Build log — LaTeX</span><button class="close" id="log-close">Close</button></div>
+      <pre id="log-body"></pre>
+    </div>
+  </div>
+
+  <div class="trashwrap" id="trashwrap">
+    <div class="trashcard">
+      <div class="thead"><span class="t">🗑 Recycle bin</span><span class="tsub" id="trash-sub"></span><button class="close" id="trash-close">Close</button></div>
+      <div class="tlist" id="trash-list"></div>
+    </div>
+  </div>
+
+  <div class="confirmwrap" id="confirmwrap">
+    <div class="confirmcard">
+      <div class="ch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></svg>
+        <span id="confirm-title">Delete</span>
+      </div>
+      <div class="cb" id="confirm-msg"></div>
+      <div class="cf"><button class="btn" id="confirm-cancel">Cancel</button><button class="btn danger" id="confirm-ok">Delete</button></div>
+    </div>
+  </div>
+
+  <script>
+    (function(){
+      var state = {docs: [], trash: [], retention: 15, current: null, lastLog: ""};
+      var LS_KEY = 'latexpreview:doc';
+
+      var frame = document.getElementById('pdf'), loader = document.getElementById('loader'),
+          ph = document.getElementById('placeholder'), btn = document.getElementById('rebuild'),
+          btnAll = document.getElementById('rebuild-all'), rlbl = document.getElementById('rebuild-lbl'),
+          toastEl = document.getElementById('toast'), toastMsg = document.getElementById('toast-msg'),
+          toastHint = document.getElementById('toast-hint'), logwrap = document.getElementById('logwrap'),
+          logBody = document.getElementById('log-body'), trashwrap = document.getElementById('trashwrap');
+      var toastTimer = null, toastAction = null;
+
+      var SVG_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6M14 11v6"/></svg>';
+      var SVG_LOCK  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+
+      function el(id){ return document.getElementById(id); }
+      function set(id, t){ var e = el(id); if (e) e.textContent = t; }
+      function docById(id){ for (var i=0;i<state.docs.length;i++) if (state.docs[i].id===id) return state.docs[i]; return null; }
+      function trashEntryFor(id){ for (var i=0;i<state.trash.length;i++) if (state.trash[i].id===id) return state.trash[i].entry; return null; }
+      function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+      function daysLeft(ts){ var ms = (Number(ts) + state.retention*86400)*1000 - Date.now(); return Math.max(0, Math.ceil(ms/86400000)); }
+
+      frame.addEventListener('load', function(){ loader.classList.add('hide'); });
+
+      function applyManifest(m){
+        if (!m) return;
+        state.docs = m.docs || []; state.trash = m.trash || [];
+        if (m.retention_days) state.retention = m.retention_days;
+        renderList(); renderTrashCount();
+        if (trashwrap.classList.contains('show')) renderTrash();
+      }
+      function loadManifest(){
+        return fetch('manifest.json', {cache:'no-store'})
+          .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+          .then(function(m){ applyManifest(m); return state.docs; });
+      }
+
+      function subFor(d){
+        if (d.ok===false) return 'build failed';
+        var bits = [];
+        if (d.pages!=null) bits.push(d.pages + (d.pages===1?' page':' pages'));
+        if (d.size_h) bits.push(d.size_h);
+        if (d.engine) bits.push(d.engine);
+        return bits.join(' · ') || '—';
+      }
+
+      function renderList(){
+        var list = el('doc-list'); list.innerHTML = ''; set('doc-count', state.docs.length);
+        if (!state.docs.length){
+          list.innerHTML = '<div class="empty">No documents.<br>Point the tool at a folder with<br><code>--docs &lt;dir&gt;</code>, then Rescan.</div>';
+          return;
+        }
+        state.docs.forEach(function(d){
+          var item = document.createElement('div');
+          item.className = 'doc-item' + (d.id===state.current?' active':'') + (d.ok===false?' err':'');
+          item.setAttribute('data-id', d.id);
+          var dot = document.createElement('span'); dot.className = 'doc-dot';
+          var text = document.createElement('span'); text.className = 'doc-text';
+          var name = document.createElement('span'); name.className = 'doc-name'; name.textContent = d.title || d.id;
+          var sb = document.createElement('span'); sb.className = 'doc-sub'; sb.textContent = subFor(d);
+          text.appendChild(name); text.appendChild(sb);
+          item.appendChild(dot); item.appendChild(text);
+          if (d.deletable !== false){
+            var del = document.createElement('button'); del.className = 'doc-del';
+            del.title = 'Delete (move to recycle bin)'; del.innerHTML = SVG_TRASH;
+            del.addEventListener('click', function(ev){ ev.stopPropagation(); delDoc(d.id); });
+            item.appendChild(del);
+          } else {
+            var lock = document.createElement('span'); lock.className = 'doc-lock';
+            lock.title = 'Protected — cannot be deleted here'; lock.innerHTML = SVG_LOCK;
+            item.appendChild(lock);
+          }
+          item.addEventListener('click', function(){ selectDoc(d.id); });
+          list.appendChild(item);
+        });
+      }
+
+      function renderTrashCount(){ set('trash-lbl', state.trash.length ? ('Recycle bin (' + state.trash.length + ')') : 'Recycle bin'); }
+      function renderTrash(){
+        var list = el('trash-list'); list.innerHTML = '';
+        set('trash-sub', state.trash.length ? (state.trash.length + ' items · kept ' + state.retention + ' days') : '');
+        if (!state.trash.length){ list.innerHTML = '<div class="empty">The recycle bin is empty.</div>'; return; }
+        state.trash.forEach(function(t){
+          var row = document.createElement('div'); row.className = 'trash-item';
+          var text = document.createElement('span'); text.className = 'ti-text';
+          var nm = document.createElement('span'); nm.className = 'ti-name'; nm.textContent = t.title || t.id;
+          var left = daysLeft(t.deleted_ts);
+          var sb = document.createElement('span'); sb.className = 'ti-sub' + (left<=2?' soon':'');
+          sb.textContent = 'deleted ' + (t.deleted_at || '?') + ' · ' + (left>0 ? (left + (left===1?' day left':' days left')) : 'removing soon');
+          text.appendChild(nm); text.appendChild(sb);
+          var rest = document.createElement('button'); rest.className = 'btn ti-restore'; rest.textContent = 'Restore';
+          rest.addEventListener('click', function(){ restoreEntry(t.entry, t.id); });
+          var del = document.createElement('button'); del.className = 'ti-del'; del.title = 'Delete forever'; del.innerHTML = SVG_TRASH;
+          del.addEventListener('click', function(){ purgeEntry(t.entry, t.title || t.id); });
+          row.appendChild(text); row.appendChild(rest); row.appendChild(del);
+          list.appendChild(row);
+        });
+      }
+      function openTrash(){ renderTrash(); trashwrap.classList.add('show'); }
+
+      function confirmDialog(html, opts){
+        opts = opts || {};
+        var wrap = el('confirmwrap'), ok = el('confirm-ok'), cancel = el('confirm-cancel');
+        el('confirm-msg').innerHTML = html;
+        set('confirm-title', opts.title || 'Delete'); ok.textContent = opts.okLabel || 'Delete';
+        wrap.classList.add('show');
+        return new Promise(function(resolve){
+          function done(v){ wrap.classList.remove('show'); cleanup(); resolve(v); }
+          function onOk(){ done(true); } function onCancel(){ done(false); }
+          function onKey(e){ if (e.key === 'Escape') done(false); }
+          function onBg(e){ if (e.target === wrap) done(false); }
+          function cleanup(){ ok.removeEventListener('click', onOk); cancel.removeEventListener('click', onCancel); document.removeEventListener('keydown', onKey); wrap.removeEventListener('click', onBg); }
+          ok.addEventListener('click', onOk); cancel.addEventListener('click', onCancel); document.addEventListener('keydown', onKey); wrap.addEventListener('click', onBg);
+        });
+      }
+
+      function showEmpty(){
+        state.current = null;
+        set('doc-title', 'LaTeX Preview'); document.title = 'LaTeX Preview';
+        set('v-author','—'); set('v-pages','—'); set('v-size','—'); set('v-built','—');
+        el('a-newtab').href = el('a-source').href = el('a-download').href = '#';
+        frame.removeAttribute('src'); loader.classList.add('hide');
+        set('ph-msg', 'No documents yet. Point the tool at a folder with --docs <dir>, then Rescan.'); ph.classList.add('show');
+      }
+
+      function delDoc(id){
+        if (btn.disabled) return;
+        var d = docById(id); if (!d || d.deletable === false) return;
+        setBusy(true); hideToast();
+        fetch('delete?doc=' + encodeURIComponent(id), {method:'POST', cache:'no-store'})
+          .then(function(r){ return r.json().then(function(j){ return {status:r.status, d:j}; }); })
+          .then(function(res){
+            var b = res.d || {}; state.lastLog = b.log || '(no log)'; applyManifest(b.manifest);
+            if (b.ok){
+              if (state.current === id){ var f = state.docs[0] && state.docs[0].id; if (f) selectDoc(f); else showEmpty(); }
+              var entry = trashEntryFor(id);
+              toast('ok', 'Moved to recycle bin', 'click to undo · auto-deletes in ' + state.retention + ' days',
+                    entry ? function(){ restoreEntry(entry, id); } : null);
+            } else if (res.status === 403){ toast('err', '✗ Protected — cannot delete', 'view log');
+            } else if (res.status === 409){ toast('err', '⏳ A task is already running', 'view log');
+            } else { toast('err', '✗ Delete failed', 'view log'); }
+          })
+          .catch(function(e){ state.lastLog = String(e); toast('err', '✗ Request failed', 'view log'); })
+          .finally(function(){ setBusy(false); });
+      }
+
+      function restoreEntry(entry, id){
+        if (btn.disabled) return;
+        setBusy(true); hideToast();
+        fetch('restore?entry=' + encodeURIComponent(entry), {method:'POST', cache:'no-store'})
+          .then(function(r){ return r.json().then(function(j){ return {status:r.status, d:j}; }); })
+          .then(function(res){
+            var b = res.d || {}; state.lastLog = b.log || '(no log)'; applyManifest(b.manifest);
+            if (b.ok){ if (id && docById(id)) selectDoc(id); toast('ok', '✓ Restored from recycle bin', ''); }
+            else { toast('err', '✗ Restore failed', 'view log'); }
+          })
+          .catch(function(e){ state.lastLog = String(e); toast('err', '✗ Request failed', 'view log'); })
+          .finally(function(){ setBusy(false); });
+      }
+
+      function purgeEntry(entry, title){
+        if (btn.disabled) return;
+        confirmDialog('Permanently delete “<b>' + esc(title) + '</b>”?\nIt will be removed from the recycle bin and <b>cannot be recovered</b>.',
+                      {title:'Delete forever', okLabel:'Delete forever'})
+          .then(function(yes){
+            if (!yes) return;
+            setBusy(true); hideToast();
+            fetch('purge?entry=' + encodeURIComponent(entry), {method:'POST', cache:'no-store'})
+              .then(function(r){ return r.json().then(function(j){ return {status:r.status, d:j}; }); })
+              .then(function(res){
+                var b = res.d || {}; state.lastLog = b.log || '(no log)'; applyManifest(b.manifest);
+                if (b.ok) toast('ok', '✓ Permanently deleted', ''); else toast('err', '✗ Delete failed', 'view log');
+              })
+              .catch(function(e){ state.lastLog = String(e); toast('err', '✗ Request failed', 'view log'); })
+              .finally(function(){ setBusy(false); });
+          });
+      }
+
+      function selectDoc(id){
+        var d = docById(id) || state.docs[0]; if (!d) return;
+        state.current = d.id;
+        try { localStorage.setItem(LS_KEY, d.id); } catch(e){}
+        var items = document.querySelectorAll('.doc-item');
+        for (var i=0;i<items.length;i++) items[i].classList.toggle('active', items[i].getAttribute('data-id')===d.id);
+        set('doc-title', d.title || d.id);
+        document.title = (d.title || d.id) + (d.author ? (' · ' + d.author) : '');
+        set('v-author', d.author || '—');
+        set('v-pages', (d.pages!=null ? d.pages : '—') + (d.pages===1?' page':' pages'));
+        set('v-size', d.size_h || '—');
+        set('v-built', d.built_at ? ('built ' + d.built_at) : 'not built');
+        el('a-newtab').href = d.pdf || '#'; el('a-source').href = d.tex || '#'; el('a-download').href = d.pdf || '#';
+        showDoc(d);
+      }
+
+      function showDoc(d){
+        if (d.ok===false || !d.pdf){
+          frame.removeAttribute('src'); loader.classList.add('hide');
+          set('ph-msg', d.error || 'This document has not built successfully yet. Edit the .tex and click Rebuild.');
+          ph.classList.add('show'); return;
+        }
+        ph.classList.remove('show'); loader.classList.remove('hide');
+        frame.src = d.pdf + (d.built_ts ? ('?v=' + encodeURIComponent(d.built_ts)) : '') + '#view=FitH';
+        setTimeout(function(){ loader.classList.add('hide'); }, 4000);
+      }
+
+      function toast(kind, msg, hint, action){
+        toastAction = action || null;
+        toastEl.className = 'toast show ' + kind;
+        toastEl.style.cursor = (action || kind==='err') ? 'pointer' : 'default';
+        toastMsg.textContent = msg; toastHint.textContent = hint || '';
+        clearTimeout(toastTimer);
+        if (kind === 'ok') toastTimer = setTimeout(hideToast, action ? 6000 : 3500);
+      }
+      function hideToast(){ toastEl.classList.remove('show'); toastAction = null; }
+      function showLog(){ logBody.textContent = state.lastLog || '(no log)'; logwrap.classList.add('show'); }
+
+      function setBusy(on){
+        btn.classList.toggle('busy', on); btn.disabled = on;
+        btnAll.classList.toggle('busy', on); btnAll.disabled = on;
+        rlbl.textContent = on ? 'Building…' : 'Rebuild';
+      }
+      function rebuild(doc){
+        if (btn.disabled) return Promise.resolve();
+        setBusy(true); hideToast();
+        var url = doc ? ('rebuild?doc=' + encodeURIComponent(doc)) : 'rebuild';
+        return fetch(url, {method:'POST', cache:'no-store'})
+          .then(function(r){ return r.json().then(function(j){ return {status:r.status, d:j}; }); })
+          .then(function(res){
+            var d = res.d || {}; state.lastLog = d.log || '(no log)'; applyManifest(d.manifest);
+            if (d.ok){
+              var keep = doc || state.current;
+              if (!docById(keep)) keep = state.docs[0] && state.docs[0].id;
+              if (keep) selectDoc(keep);
+              var cur = docById(keep) || {};
+              if (doc) toast('ok', '✓ Rebuilt', cur.pages!=null ? (cur.pages + ' pages · ' + (cur.size_h||'')) : '');
+              else     toast('ok', '✓ Rebuilt all', state.docs.length + ' documents');
+            } else if (res.status === 409){ toast('err', '⏳ A build is already running', 'view log');
+            } else if (res.status === 400){ toast('err', '✗ Unknown document (rescan first)', 'view log');
+            } else { if (doc) selectDoc(doc); toast('err', '✗ Build failed', 'view the LaTeX log'); }
+          })
+          .catch(function(e){ state.lastLog = String(e); toast('err', '✗ Request failed', 'view log'); })
+          .finally(function(){ setBusy(false); });
+      }
+
+      btn.addEventListener('click', function(){ if (state.current) rebuild(state.current); });
+      btnAll.addEventListener('click', function(){ rebuild(null); });
+      el('ph-rebuild').addEventListener('click', function(){ if (state.current) rebuild(state.current); });
+      el('ph-log').addEventListener('click', showLog);
+      el('open-trash').addEventListener('click', openTrash);
+      el('trash-close').addEventListener('click', function(){ trashwrap.classList.remove('show'); });
+      trashwrap.addEventListener('click', function(e){ if (e.target === trashwrap) trashwrap.classList.remove('show'); });
+      toastEl.addEventListener('click', function(){
+        if (toastAction){ var a = toastAction; toastAction = null; hideToast(); a(); return; }
+        if (toastEl.classList.contains('err')) showLog();
+      });
+      el('log-close').addEventListener('click', function(){ logwrap.classList.remove('show'); });
+      logwrap.addEventListener('click', function(e){ if (e.target === logwrap) logwrap.classList.remove('show'); });
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ logwrap.classList.remove('show'); trashwrap.classList.remove('show'); } });
+
+      // --- live reload (Server-Sent Events): auto-refresh when the watcher rebuilds ---
+      try {
+        var es = new EventSource('events');
+        es.onmessage = function(e){
+          var evt = {}; try { evt = JSON.parse(e.data || '{}'); } catch(_){}
+          var ch = evt.docs || [];
+          loadManifest().then(function(){
+            if (state.current && docById(state.current) && (evt.full || ch.indexOf(state.current) >= 0)){
+              selectDoc(state.current);                 // reload the PDF (new build) + chips
+              toast('ok', '↻ Auto-rebuilt', 'live reload');
+            }
+          });
+        };
+        es.onerror = function(){};                      // EventSource reconnects on its own
+      } catch(_){}
+
+      loadManifest().then(function(docs){
+        var saved = null; try { saved = localStorage.getItem(LS_KEY); } catch(e){}
+        var pick = (saved && docById(saved)) ? saved : (docs[0] && docs[0].id);
+        if (pick) selectDoc(pick); else showEmpty();
+      }).catch(function(){
+        loader.classList.add('hide');
+        set('ph-msg', 'Could not read manifest.json. Run ./start.sh, or click Rebuild all / Rescan.'); ph.classList.add('show');
+      });
+    })();
+  </script>
+</body>
+</html>
