@@ -10,7 +10,7 @@ static page. **It does not need Docker to run** — clone it anywhere (including
 inside a dev container) and start it with one script.
 
 ```bash
-git clone https://github.com/<you>/latexpreview.git
+git clone https://github.com/leeetao/latexpreview.git
 cd latexpreview
 ./setup.sh                                # one-time: install a TeX toolchain
 ./start.sh --docs ~/myproject/paper       # point at your own .tex folder
