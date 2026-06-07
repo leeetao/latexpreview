@@ -8,7 +8,7 @@
 # at your own project never dirties your repo.
 #
 # Configuration comes from the environment (start.sh sets these; you can too):
-#   LP_ROOTS    colon-separated document roots to scan   (default: ./examples or .)
+#   LP_ROOTS    colon-separated document roots to scan   (default: the project — git root of cwd, else cwd)
 #   LP_ENGINE   pdflatex | xelatex | lualatex            (default: pdflatex)
 #               (overridden per file by a `% !TEX program = xelatex` magic comment)
 #   LP_TEXBIN   dir to prepend to PATH if your TeX isn't on PATH
@@ -32,12 +32,13 @@ RETENTION_DAYS="${RETENTION_DAYS:-15}"; RETENTION_SECS=$(( RETENTION_DAYS * 8640
 ENGINE="${LP_ENGINE:-pdflatex}"
 [ -n "${LP_TEXBIN:-}" ] && PATH="$LP_TEXBIN:$PATH"
 
-# document roots: LP_ROOTS (colon-separated) -> else ./examples -> else cwd
+# document roots: LP_ROOTS (colon-separated) -> else the project folder (git root of cwd, else cwd)
 ROOTS=()
 if [ -n "${LP_ROOTS:-}" ]; then
   IFS=':' read -r -a ROOTS <<< "$LP_ROOTS"
-elif [ -d "$HERE/examples" ]; then ROOTS=("$HERE/examples")
-else ROOTS=("$PWD")
+else
+  _proj="$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null || true)"; [ -n "$_proj" ] || _proj="$PWD"
+  ROOTS=("$_proj")
 fi
 
 ONLY=""; DELETE=""; RESTORE=""; PURGE=""; GC=""; LIST=""

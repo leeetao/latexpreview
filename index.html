@@ -302,7 +302,7 @@
       function renderList(){
         var list = el('doc-list'); list.innerHTML = ''; set('doc-count', state.docs.length);
         if (!state.docs.length){
-          list.innerHTML = '<div class="empty">No documents.<br>Point the tool at a folder with<br><code>--docs &lt;dir&gt;</code>, then Rescan.</div>';
+          list.innerHTML = '<div class="empty">No standalone .tex found in your project.<br>Add one (or run with <code>--docs &lt;dir&gt;</code>),<br>then click Rescan.</div>';
           return;
         }
         state.docs.forEach(function(d){
@@ -375,7 +375,7 @@
         set('v-author','—'); set('v-pages','—'); set('v-size','—'); set('v-built','—');
         el('a-newtab').href = el('a-source').href = el('a-download').href = '#';
         frame.removeAttribute('src'); loader.classList.add('hide');
-        set('ph-msg', 'No documents yet. Point the tool at a folder with --docs <dir>, then Rescan.'); ph.classList.add('show');
+        set('ph-msg', 'No standalone .tex found in your project. Add one (or run with --docs <dir>), then Rescan.'); ph.classList.add('show');
       }
 
       function delDoc(id){

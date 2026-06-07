@@ -11,13 +11,17 @@ inside a dev container) and start it with one script.
 
 ```bash
 git clone https://github.com/leeetao/latexpreview.git
-cd latexpreview
-./setup.sh                                # one-time: install a TeX toolchain
-./start.sh --docs ~/myproject/paper       # point at your own .tex folder
+cd latexpreview && ./setup.sh             # one-time: install a TeX toolchain
+# then, from YOUR project (the repo that has your .tex files):
+cd ~/my-project
+/path/to/latexpreview/start.sh            # scans the current project by default
 # open the printed http://127.0.0.1:23457/
 ```
 
-Running `./start.sh` with no `--docs` previews the bundled `examples/`.
+By default `start.sh` scans your **current project** — the git repo containing the
+directory you run it from, or that directory if it isn't a repo. Pass `--docs <dir>`
+to scan a specific folder instead (recommended for very large repos), e.g.
+`./start.sh --docs ~/my-project/paper`.
 
 ## Why
 
@@ -97,7 +101,7 @@ All options are flags to `start.sh` (or the matching `LP_*` env vars):
 
 | Flag | Env | Default | Meaning |
 |---|---|---|---|
-| `--docs <dir>` (repeatable) | `LP_ROOTS` (`:`-sep) | `./examples` | folders to scan for `.tex` |
+| `--docs <dir>` (repeatable) | `LP_ROOTS` (`:`-sep) | your project (git root, else cwd) | folders to scan for `.tex` |
 | `--port <n>` | `LP_PORT` | `23457` | HTTP port |
 | `--engine <e>` | `LP_ENGINE` | `pdflatex` | default engine (per-file comment overrides) |
 | `--tex-bin <dir>` | `LP_TEXBIN` | — | prepend to `PATH` if TeX isn't on it |

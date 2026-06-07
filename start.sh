@@ -3,10 +3,10 @@
 #
 #   ./start.sh --docs ~/myproject/paper          # point at your own .tex folder(s)
 #   ./start.sh --docs ./paper --docs ./notes      # multiple roots
-#   ./start.sh                                     # no --docs: shows bundled examples/
+#   ./start.sh                                     # no --docs: scan the current project folder
 #
 # Options:
-#   --docs <dir>      a folder to scan for .tex (repeatable). Default: ./examples
+#   --docs <dir>      a folder to scan for .tex (repeatable). Default: your project (git root, else cwd)
 #   --port <n>        HTTP port (default 23457)
 #   --engine <e>      default LaTeX engine: pdflatex | xelatex | lualatex
 #                     (a `% !TEX program = xelatex` line in a file overrides this)
@@ -47,8 +47,10 @@ if [ "${#DOCS[@]}" -gt 0 ]; then
   done
   [ "${#ROOTS[@]}" -gt 0 ] || { echo "ERROR: no valid --docs directories." >&2; exit 2; }
 else
-  echo "No --docs given → previewing bundled examples/ (use --docs <dir> for your own)."
-  ROOTS=("$HERE/examples")
+  proj="$(git -C "$PWD" rev-parse --show-toplevel 2>/dev/null || true)"; [ -n "$proj" ] || proj="$PWD"
+  echo "No --docs given → scanning your project folder: $proj"
+  echo "  (pass --docs <dir> to narrow it — recommended for very large repos)"
+  ROOTS=("$proj")
 fi
 
 export LP_ROOTS; LP_ROOTS="$(IFS=':'; echo "${ROOTS[*]}")"
